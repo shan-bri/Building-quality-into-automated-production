@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quality activities · Drilling DOE Lab</title>
+<style>
+  :root{--navy:#0d4c85;--blue:#0070c0;--teal:#16818d;--ink:#1f2a37;--muted:#5b6675;--line:#d5dde6;--bg:#eef2f5;
+        --ok:#2f8a4c;--okt:#e3f2e7;--bad:#c01f2f;--badt:#fbe5e7;--warn:#c77a12;--warnt:#fdf1dd;--cream:#f3f0df}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+  header{background:var(--navy);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0}
+  header .subtitle{font-size:13px;opacity:.8}
+  .hlinks{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .hlinks a{color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:6px 12px}
+  .hlinks a:hover{background:rgba(255,255,255,.15)}
+  nav{background:#fff;border-bottom:1px solid var(--line);padding:0 28px;display:flex;gap:4px;flex-wrap:wrap}
+  nav button{border:0;background:none;padding:14px 14px;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;font-family:inherit}
+  nav button.active{color:var(--navy);border-bottom-color:var(--blue);font-weight:600}
+  main{max-width:1280px;margin:0 auto;padding:22px 28px 60px}
+  .tab{display:none}.tab.active{display:block}
+  .grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+  .gside{grid-template-columns:380px 1fr}
+  @media(max-width:900px){.g2,.g3,.gside{grid-template-columns:1fr}}
+  .card{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(16,40,70,.08)}
+  .card h2{font-size:17px;margin:0 0 10px;color:var(--navy)}
+  .card h3{font-size:15px;margin:16px 0 6px;color:var(--navy)}
+  p{margin:6px 0}.muted{color:var(--muted);font-size:13px}
+  select,input[type=number]{padding:6px 7px;border:1px solid var(--line);border-radius:7px;font-size:14px;font-family:inherit;background:#fff;width:100%}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn.secondary{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th{background:var(--navy);color:#fff;text-align:left;padding:6px 8px;font-weight:600}
+  td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:nth-child(even) td{background:#f7f9fb}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.c,th.c{text-align:center}
+  .pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+  .pill.ok{background:var(--okt);color:var(--ok)}.pill.bad{background:var(--badt);color:var(--bad)}.pill.warn{background:var(--warnt);color:var(--warn)}
+  .note{background:var(--cream);border-radius:10px;padding:12px 14px;font-size:14px}
+  .msg{border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
+  .msg.bad{background:var(--badt);color:#8a1420}.msg.warn{background:var(--warnt);color:#7a4a08}.msg.ok{background:var(--okt);color:#1e5e33}
+  .hml{display:flex;gap:4px}
+  .hml button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:7px;padding:4px 9px;cursor:pointer;font-weight:700;font-family:inherit;font-size:12px}
+  .hml button.on{background:var(--navy);color:#fff}
+  .why{font-size:12px;color:var(--muted);margin-top:3px}
+  .fb{min-width:90px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Quality activities</h1><div class="subtitle">Building quality into automated production</div></div>
+  <div class="hlinks"><a href="index.html">Drilling DOE Lab</a></div>
+</header>
+<nav>
+  <button class="active" data-tab="a1">1 · Garvin's dimensions</button>
+  <button data-tab="a2">2 · Capable? In control?</button>
+  <button data-tab="a3">3 · ANOVA practice</button>
+  <button data-tab="a4">4 · Taguchi practice</button>
+  <button data-tab="a5">5 · Quality plan</button>
+</nav>
+<main>
+
+<!-- ================= ACTIVITY 1: GARVIN ================= -->
+<section class="tab active" id="tab-a1">
+  <div class="card">
+    <h2>Activity 1 · Garvin's eight dimensions for two aerospace products</h2>
+    <p>Rate how important each dimension is for each product: <b>H</b> high, <b>M</b> medium, <b>L</b> low. Think about who the customer is and what failure would mean.</p>
+    <div class="grid g2" style="margin:8px 0 4px"><div class="note"><b>Cabin passenger seat</b> · customer: the airline and its passengers</div><div class="note"><b>Turbine blade</b> in a jet engine · customer: the engine maker and the airline</div></div>
+    <table id="gTable"></table>
+    <div class="btnrow"><button class="btn" id="gCheck">Check my ratings</button><button class="btn secondary" id="gShow">Show suggested answers</button></div>
+    <div id="gOut" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ================= ACTIVITY 2: CAPABILITY ================= -->
+<section class="tab" id="tab-a2">
+  <div class="card">
+    <h2>Activity 2 · Capable? In control?</h2>
+    <p>Three cells drill the same hole. Specification <b>4.800 ± 0.030 mm</b> (LSL 4.770, USL 4.830). Calculate Cp and Cpk to two decimal places, then decide.</p>
+    <table id="cTable"></table>
+    <div class="btnrow"><button class="btn" id="cCheck">Check my answers</button><button class="btn secondary" id="cShow">Show the working</button></div>
+    <div id="cOut" style="margin-top:10px"></div>
+    <p class="muted">Cp = (USL − LSL) ÷ 6σ · Cpk = min(USL − μ, μ − LSL) ÷ 3σ</p>
+  </div>
+</section>
+
+<!-- ================= ACTIVITY 3: ANOVA ================= -->
+<section class="tab" id="tab-a3">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Activity 3 · ANOVA practice</h2>
+      <p>A 2² experiment on <b>entry delamination</b> in the CFRP skin (width of damage around the hole, µm, smaller is better). Each run was repeated three times.</p>
+      <table id="aData"></table>
+      <p class="muted" style="margin-top:8px"><b>B</b> feed: 0.04 / 0.08 mm/rev · <b>D</b> drill: standard / CFRP-specific</p>
+      <div class="note" style="margin-top:10px">
+        <b>Steps</b><br>1. Find each run mean and the effects of B, D and B×D.<br>2. SS(effect) = N × effect² ÷ 4, with N = 12.<br>
+        3. SS(error) = sum of squared differences between each result and its run mean. df(error) = 8.<br>4. F = MS(effect) ÷ MS(error). Significant if F &gt; 5.32 (the 5% critical value for 1 and 8 df).</div>
+    </div>
+    <div class="card">
+      <h2>Your ANOVA table</h2>
+      <table id="aTable"></table>
+      <div class="btnrow"><button class="btn" id="aCheck">Check my table</button><button class="btn secondary" id="aShow">Show the working</button></div>
+      <div id="aOut" style="margin-top:10px"></div>
+      <h3>What do you conclude?</h3>
+      <select id="aConc"><option value="">Choose…</option>
+        <option value="x">All three effects are significant</option>
+        <option value="ok">Feed and drill are significant; the interaction is not</option>
+        <option value="y">Only the drill is significant</option>
+        <option value="z">The interaction is the largest effect</option></select>
+      <div id="aConcOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVITY 4: TAGUCHI ================= -->
+<section class="tab" id="tab-a4">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Activity 4 · Taguchi practice</h2>
+      <p>An L4 robust design experiment on <b>entry delamination</b> (µm, smaller is better). Each run was drilled with a new and a worn drill (the noise).</p>
+      <table id="tData"></table>
+      <p class="muted" style="margin-top:8px"><b>A</b> speed: 3,000 / 6,000 rpm · <b>B</b> feed: 0.04 / 0.08 mm/rev · <b>D</b> drill: standard / CFRP-specific</p>
+      <div class="note" style="margin-top:10px">Smaller-the-better: <b>S/N = −10 log₁₀((y₁² + y₂²) ÷ 2)</b>. Give S/N to one decimal place.</div>
+    </div>
+    <div class="card">
+      <h2>Response table</h2>
+      <table id="tResp"></table>
+      <div class="btnrow"><button class="btn" id="tCheck">Check my answers</button><button class="btn secondary" id="tShow">Show the working</button></div>
+      <div id="tOut" style="margin-top:10px"></div>
+      <h3>Which factor matters most for robustness?</h3>
+      <select id="tRank"><option value="">Choose…</option><option value="A">A · Speed</option><option value="B">B · Feed</option><option value="D">D · Drill</option></select>
+      <div id="tRankOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVITY 5: QUALITY PLAN ================= -->
+<section class="tab" id="tab-a5">
+  <div class="card">
+    <h2>Activity 5 · A quality plan for the flap cell</h2>
+    <p>For each key characteristic of the drilled hole, choose how it is checked, where and how often.</p>
+    <table id="qTable"></table>
+    <h3>Which characteristic would you monitor indirectly, from process signals?</h3>
+    <select id="qInd" style="max-width:420px"></select>
+    <div class="btnrow"><button class="btn" id="qCheck">Check my plan</button><button class="btn secondary" id="qShow">Show a suggested plan</button></div>
+    <div id="qOut" style="margin-top:10px"></div>
+  </div>
+</section>
+</main>
+<footer>Quality activities · teaching material · all data are illustrative</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+b.dataset.tab));});
+const close=(v,t,tol)=>!isNaN(v)&&Math.abs(v-t)<=tol;
+
+/* ================= Activity 1 ================= */
+const DIMS=[
+ ['Performance','Primary operating characteristics','M','Comfort, weight, space per passenger','H','Turns hot gas into thrust efficiently'],
+ ['Features','Extras that add appeal','H','Recline, screens, power sockets: airlines compete on them','L','No extras: it does one job'],
+ ['Reliability','Not failing in a period','H','A broken seat cannot be sold: lost revenue','H','A failure can damage the whole engine'],
+ ['Conformance','Meets specifications','H','Must pass certification, e.g. crash (16g) and fire tests','H','Tight tolerances on shape, cooling holes and material'],
+ ['Durability','Useful life','M','Refurbished or replaced every several years','H','Creep and fatigue at extreme temperature over thousands of cycles'],
+ ['Serviceability','Ease of repair','H','Quick fixes between flights','M','Inspected by borescope; repaired or replaced at overhaul'],
+ ['Aesthetics','Look and feel','H','Part of the airline brand and cabin experience','L','Never seen by passengers'],
+ ['Perceived quality','Reputation','H','Passengers judge the airline by the seat','M','Matters to engine makers and airlines, not passengers']];
+const G={};
+$('gTable').innerHTML=`<tr><th>Dimension</th><th>Meaning</th><th>Cabin seat</th><th class="fb"></th><th>Turbine blade</th><th class="fb"></th></tr>`+
+ DIMS.map((d,i)=>`<tr><td><b>${d[0]}</b></td><td class="muted">${d[1]}</td>
+   <td><div class="hml" data-k="s${i}">${['H','M','L'].map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div><div class="why" id="ws${i}"></div></td><td id="fs${i}"></td>
+   <td><div class="hml" data-k="b${i}">${['H','M','L'].map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div><div class="why" id="wb${i}"></div></td><td id="fb${i}"></td></tr>`).join('');
+document.querySelectorAll('.hml').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{G[g.dataset.k]=b.dataset.v;
+  g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}));
+const lvl={H:2,M:1,L:0};
+$('gCheck').onclick=()=>{let ok=0,near=0,n=0;
+  DIMS.forEach((d,i)=>[['s',2],['b',4]].forEach(([p,c])=>{const v=G[p+i], f=$('f'+p+i); if(!v){f.innerHTML='';return;} n++;
+    const diff=Math.abs(lvl[v]-lvl[d[c]]); if(diff===0){ok++;f.innerHTML=pill('ok','Agreed');} else if(diff===1){near++;f.innerHTML=pill('warn','Arguable');} else f.innerHTML=pill('bad','Rethink');}));
+  $('gOut').innerHTML=n?`<div class="msg ${ok+near===n?'ok':'warn'}">${ok} agreed, ${near} arguable, ${n-ok-near} to rethink. "Arguable" answers are fine if you can justify them.</div>
+   <div class="msg ok">The products differ most on <b>features</b> and <b>aesthetics</b> (high for the seat, low for the blade). They agree on <b>reliability</b> and <b>conformance</b>: both are safety-critical.</div>`:'<div class="msg warn">Rate at least one dimension first.</div>';};
+$('gShow').onclick=()=>{DIMS.forEach((d,i)=>{$('ws'+i).textContent='Suggested '+d[2]+': '+d[3]; $('wb'+i).textContent='Suggested '+d[4]+': '+d[5];});};
+
+/* ================= Activity 2 ================= */
+const CELLS=[{n:'Cell 1',mu:4.800,s:0.012,chart:'Stable'},{n:'Cell 2',mu:4.812,s:0.004,chart:'Stable'},{n:'Cell 3',mu:4.801,s:0.004,chart:'Rising run of points'}];
+const LSL=4.770,USL=4.830;
+CELLS.forEach(c=>{c.cp=(USL-LSL)/(6*c.s); c.cpk=Math.min(USL-c.mu,c.mu-LSL)/(3*c.s);});
+const ACT={'1':'Reduce the spread (e.g. stiffer clamping, better drill)','2':'Re-centre the process (adjust the mean)','3':'Find and remove the special cause (e.g. drill wear)'};
+$('cTable').innerHTML=`<tr><th>Cell</th><th>Mean μ</th><th>σ</th><th>Control chart</th><th>Cp</th><th>Cpk</th><th>Capable?</th><th>In control?</th><th>Main action</th><th></th></tr>`+
+ CELLS.map((c,i)=>`<tr><td><b>${c.n}</b></td><td>${c.mu.toFixed(3)}</td><td>${c.s.toFixed(3)}</td><td>${c.chart}</td>
+  <td><input type="number" step="0.01" id="cp${i}"></td><td><input type="number" step="0.01" id="ck${i}"></td>
+  <td><select id="cc${i}"><option value=""></option><option>Yes</option><option>No</option></select></td>
+  <td><select id="ci${i}"><option value=""></option><option>Yes</option><option>No</option></select></td>
+  <td><select id="ca${i}"><option value=""></option>${Object.entries(ACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></td><td id="cf${i}"></td></tr>`).join('');
+const CANS=[{cap:'No',ctl:'Yes',act:'1'},{cap:'Yes',ctl:'Yes',act:'2'},{cap:'Yes',ctl:'No',act:'3'}];
+$('cCheck').onclick=()=>{let all=0;CELLS.forEach((c,i)=>{const r=[];
+  r.push(close(parseFloat($('cp'+i).value),c.cp,0.015)?'ok':'Cp'); r.push(close(parseFloat($('ck'+i).value),c.cpk,0.015)?'ok':'Cpk');
+  r.push($('cc'+i).value===CANS[i].cap?'ok':'capable?'); r.push($('ci'+i).value===CANS[i].ctl?'ok':'in control?'); r.push($('ca'+i).value===CANS[i].act?'ok':'action');
+  const bad=r.filter(x=>x!=='ok'); if(!bad.length)all++; $('cf'+i).innerHTML=bad.length?pill('bad','Check '+bad.join(', ')):pill('ok','Correct');});
+  $('cOut').innerHTML=`<div class="msg ${all===3?'ok':'warn'}">${all} of 3 cells fully correct.</div>`+(all===3?'<div class="msg ok"><b>Which worries you most?</b> Cell 3 in the short term: today\'s numbers look excellent, but a special cause is pushing it towards the limit. Cell 1 is the most expensive to fix, because the spread itself is too wide.</div>':'');};
+$('cShow').onclick=()=>{$('cOut').innerHTML=CELLS.map((c,i)=>{const near=Math.min(USL-c.mu,c.mu-LSL);
+  return `<div class="msg ok"><b>${c.n}:</b> Cp = 0.060 ÷ (6 × ${c.s.toFixed(3)}) = <b>${c.cp.toFixed(2)}</b>. Cpk = ${near.toFixed(3)} ÷ (3 × ${c.s.toFixed(3)}) = <b>${c.cpk.toFixed(2)}</b>. Capable: <b>${CANS[i].cap}</b>. In control: <b>${CANS[i].ctl}</b>. Action: ${ACT[CANS[i].act]}.</div>`;}).join('');};
+
+/* ================= Activity 3 ================= */
+const AD=[{B:-1,D:-1,y:[170,182,188]},{B:1,D:-1,y:[240,252,258]},{B:-1,D:1,y:[110,118,132]},{B:1,D:1,y:[165,168,177]}];
+const sg=v=>v>0?'+':'−';
+$('aData').innerHTML=`<tr><th>Run</th><th class="c">B</th><th class="c">D</th><th class="num">Rep 1</th><th class="num">Rep 2</th><th class="num">Rep 3</th></tr>`+
+ AD.map((r,i)=>`<tr><td>${i+1}</td><td class="c">${sg(r.B)}</td><td class="c">${sg(r.D)}</td>${r.y.map(v=>`<td class="num">${v}</td>`).join('')}</tr>`).join('');
+const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+const AM=AD.map(r=>mean(r.y)); const effA=(f)=>{const hi=AD.filter(f).map(r=>mean(r.y)), lo=AD.filter(r=>!f(r)).map(r=>mean(r.y)); return mean(hi)-mean(lo);};
+const AE={B:effA(r=>r.B>0), D:effA(r=>r.D>0), BD:effA(r=>r.B*r.D>0)};
+const ASSE=AD.reduce((p,r)=>p+r.y.reduce((q,v)=>q+(v-mean(r.y))**2,0),0), AMSE=ASSE/8;
+const ASS={}; Object.keys(AE).forEach(k=>ASS[k]=12*AE[k]**2/4);
+const AF={}; Object.keys(AE).forEach(k=>AF[k]=ASS[k]/AMSE);
+const LBL={B:'B · Feed',D:'D · Drill',BD:'B×D'};
+$('aTable').innerHTML=`<tr><th>Source</th><th>Effect</th><th>SS</th><th>df</th><th>F</th><th>Significant?</th><th></th></tr>`+
+ ['B','D','BD'].map(k=>`<tr><td><b>${LBL[k]}</b></td><td><input type="number" step="any" id="ae${k}"></td><td><input type="number" step="any" id="as${k}"></td><td class="c">1</td>
+   <td><input type="number" step="any" id="af${k}"></td><td><select id="ay${k}"><option value=""></option><option>Yes</option><option>No</option></select></td><td id="ax${k}"></td></tr>`).join('')+
+ `<tr><td><b>Error</b></td><td></td><td><input type="number" step="any" id="asE"></td><td class="c">8</td><td colspan="2" class="muted">MS(error) = SS ÷ 8</td><td id="axE"></td></tr>`;
+$('aCheck').onclick=()=>{let ok=0;
+  ['B','D','BD'].forEach(k=>{const r=[]; if(!close(parseFloat($('ae'+k).value),AE[k],0.6))r.push('effect');
+    if(!close(parseFloat($('as'+k).value),ASS[k],Math.max(5,ASS[k]*0.02)))r.push('SS');
+    if(!close(parseFloat($('af'+k).value),AF[k],Math.max(0.1,AF[k]*0.02)))r.push('F');
+    if($('ay'+k).value!==(AF[k]>5.32?'Yes':'No'))r.push('significance');
+    if(!r.length)ok++; $('ax'+k).innerHTML=r.length?pill('bad','Check '+r.join(', ')):pill('ok','Correct');});
+  const e=close(parseFloat($('asE').value),ASSE,5); if(e)ok++; $('axE').innerHTML=e?pill('ok','Correct'):pill('bad','Check');
+  $('aOut').innerHTML=`<div class="msg ${ok===4?'ok':'warn'}">${ok} of 4 rows correct.</div>`;};
+$('aShow').onclick=()=>{
+  $('aOut').innerHTML=`<div class="msg ok"><b>Run means:</b> ${AM.map((m,i)=>'run '+(i+1)+' = '+m).join(', ')}.</div>
+  <div class="msg ok"><b>Effects:</b> B = (250 + 170)/2 − (180 + 120)/2 = <b>+${AE.B}</b>; D = (120 + 170)/2 − (180 + 250)/2 = <b>${AE.D}</b>; B×D = (180 + 170)/2 − (250 + 120)/2 = <b>${AE.BD}</b>.</div>
+  <div class="msg ok"><b>SS:</b> B = 12 × 60² ÷ 4 = ${ASS.B}; D = 12 × 70² ÷ 4 = ${ASS.D}; B×D = 12 × 10² ÷ 4 = ${ASS.BD}. <b>Error:</b> 168 + 168 + 248 + 78 = ${ASSE}, so MS(error) = ${AMSE.toFixed(2)}.</div>
+  <div class="msg ok"><b>F:</b> B = ${AF.B.toFixed(1)}; D = ${AF.D.toFixed(1)}; B×D = ${AF.BD.toFixed(2)}. Critical value 5.32: B and D are significant, B×D is not (p ≈ 0.09).</div>`;};
+$('aConc').onchange=()=>{const v=$('aConc').value; $('aConcOut').innerHTML=!v?'':v==='ok'?
+  '<div class="msg ok">Correct. Use the CFRP-specific drill and keep the feed low if delamination is the concern. The interaction is too small to matter: the two factors act independently.</div>':
+  '<div class="msg bad">Not quite: compare each F with the critical value 5.32.</div>';};
+
+/* ================= Activity 4 ================= */
+const TD=[{A:-1,B:-1,D:-1,y:[150,210]},{A:-1,B:1,D:1,y:[140,160]},{A:1,B:-1,D:1,y:[100,110]},{A:1,B:1,D:-1,y:[190,280]}];
+TD.forEach(r=>r.sn=-10*Math.log10((r.y[0]**2+r.y[1]**2)/2));
+$('tData').innerHTML=`<tr><th>Run</th><th class="c">A</th><th class="c">B</th><th class="c">D</th><th class="num">New drill</th><th class="num">Worn drill</th><th>Your S/N (dB)</th><th></th></tr>`+
+ TD.map((r,i)=>`<tr><td>${i+1}</td><td class="c">${sg(r.A)}</td><td class="c">${sg(r.B)}</td><td class="c">${sg(r.D)}</td><td class="num">${r.y[0]}</td><td class="num">${r.y[1]}</td>
+   <td><input type="number" step="0.1" id="tsn${i}"></td><td id="tsf${i}"></td></tr>`).join('');
+const TR={}; ['A','B','D'].forEach(k=>{TR[k]={lo:mean(TD.filter(r=>r[k]<0).map(r=>r.sn)), hi:mean(TD.filter(r=>r[k]>0).map(r=>r.sn))};});
+const TL={A:['Speed','3,000 rpm','6,000 rpm'],B:['Feed','0.04 mm/rev','0.08 mm/rev'],D:['Drill','Standard','CFRP-specific']};
+$('tResp').innerHTML=`<tr><th>Factor</th><th>Average S/N at −</th><th>Average S/N at +</th><th>More robust level</th><th></th></tr>`+
+ ['A','B','D'].map(k=>`<tr><td><b>${k} · ${TL[k][0]}</b></td><td><input type="number" step="0.1" id="tl${k}"></td><td><input type="number" step="0.1" id="th${k}"></td>
+   <td><select id="tb${k}"><option value=""></option><option value="lo">${TL[k][1]}</option><option value="hi">${TL[k][2]}</option></select></td><td id="tf${k}"></td></tr>`).join('');
+$('tCheck').onclick=()=>{let ok=0,n=0;
+  TD.forEach((r,i)=>{n++;const g=close(parseFloat($('tsn'+i).value),r.sn,0.15); if(g)ok++; $('tsf'+i).innerHTML=g?pill('ok','✓'):pill('bad','Check');});
+  ['A','B','D'].forEach(k=>{n++;const r=[]; if(!close(parseFloat($('tl'+k).value),TR[k].lo,0.15))r.push('−'); if(!close(parseFloat($('th'+k).value),TR[k].hi,0.15))r.push('+');
+    if($('tb'+k).value!==(TR[k].hi>TR[k].lo?'hi':'lo'))r.push('level'); if(!r.length)ok++; $('tf'+k).innerHTML=r.length?pill('bad','Check '+r.join(', ')):pill('ok','Correct');});
+  $('tOut').innerHTML=`<div class="msg ${ok===n?'ok':'warn'}">${ok} of ${n} correct.</div>`+(ok===n?`<div class="msg ok">Most robust combination: <b>A+ B− D+</b> (6,000 rpm, 0.04 mm/rev, CFRP-specific drill). That is run 3: 100 µm new, 110 µm worn. Confirm it with a test run.</div>`:'');};
+$('tShow').onclick=()=>{$('tOut').innerHTML=`<div class="msg ok"><b>S/N per run:</b> ${TD.map((r,i)=>`run ${i+1}: −10 log₁₀((${r.y[0]}² + ${r.y[1]}²) ÷ 2) = <b>${r.sn.toFixed(1)}</b>`).join('; ')}.</div>`+
+  `<div class="msg ok"><b>Response table:</b> ${['A','B','D'].map(k=>`${k}: − ${TR[k].lo.toFixed(1)}, + ${TR[k].hi.toFixed(1)}, difference ${Math.abs(TR[k].hi-TR[k].lo).toFixed(1)} dB`).join('; ')}.</div>`;};
+$('tRank').onchange=()=>{const v=$('tRank').value; $('tRankOut').innerHTML=!v?'':v==='D'?
+  '<div class="msg ok">Correct. The drill has the largest difference (4.4 dB), then feed (2.7 dB). Speed hardly matters (0.4 dB), so choose it for cycle time or tool life.</div>':
+  '<div class="msg bad">Look at the difference between the two averages for each factor: the biggest difference has the biggest influence on robustness.</div>';};
+
+/* ================= Activity 5 ================= */
+const TECH=['Hole probe (mechanical or air gauge)','Vision camera','Process signals (thrust force, clamp force)','Laser tracker','Ultrasonic NDT','Coordinate measuring machine (CMM)'];
+const WHERE=['In the end effector','In the cell, before drilling','After the cell'];
+const FREQ=['Every hole','Sample of holes','First article only'];
+const QC=[
+ {n:'Hole diameter',tech:[0],where:[0],freq:[0],why:'A probe in the end effector measures every hole in 1–2 s; feed a control chart.'},
+ {n:'Countersink depth',tech:[1,0],where:[0],freq:[0],why:'Vision or a probe in the end effector, every hole: it decides whether the fastener head sits flush.'},
+ {n:'Exit burr height',tech:[2],where:[0],freq:[0],why:'The exit is on the hidden side, so monitor it indirectly from thrust force at breakthrough and clamp force, and confirm by sampling after the cell.'},
+ {n:'Entry delamination (CFRP)',tech:[1,4],where:[0,2],freq:[0,1],why:'Vision on every hole in the cell; ultrasonic NDT after the cell for hidden damage, on a sample or critical zones.'},
+ {n:'Position and perpendicularity',tech:[1,3],where:[1,0],freq:[0,2],why:'Vision finds datum holes before drilling and the normality sensor checks every hole; a laser tracker checks the first article.'}];
+const sel=(id,opts)=>`<select id="${id}"><option value=""></option>${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`;
+$('qTable').innerHTML=`<tr><th>Key characteristic</th><th>How checked</th><th>Where</th><th>How often</th><th></th></tr>`+
+ QC.map((q,i)=>`<tr><td><b>${q.n}</b><div class="why" id="qw${i}"></div></td><td>${sel('qt'+i,TECH)}</td><td>${sel('qh'+i,WHERE)}</td><td>${sel('qf'+i,FREQ)}</td><td id="qx${i}"></td></tr>`).join('');
+$('qInd').innerHTML='<option value=""></option>'+QC.map((q,i)=>`<option value="${i}">${q.n}</option>`).join('');
+$('qCheck').onclick=()=>{let ok=0;
+  QC.forEach((q,i)=>{const r=[]; const t=$('qt'+i).value,h=$('qh'+i).value,f=$('qf'+i).value;
+    if(t===''||!q.tech.includes(+t))r.push('method'); if(h===''||!q.where.includes(+h))r.push('where'); if(f===''||!q.freq.includes(+f))r.push('how often');
+    if(!r.length)ok++; $('qx'+i).innerHTML=r.length?pill('warn','Rethink '+r.join(', ')):pill('ok','Good');});
+  const ind=$('qInd').value;
+  $('qOut').innerHTML=`<div class="msg ${ok===5?'ok':'warn'}">${ok} of 5 characteristics match a suggested plan. Other choices can be valid if you can justify them.</div>`+
+   (ind===''?'':ind==='2'?'<div class="msg ok">Indirect monitoring: correct. The exit burr is on the hidden side of the stack, so thrust force at breakthrough and clamp force are the practical way to watch it on every hole.</div>':
+    '<div class="msg warn">Indirect monitoring: think about which characteristic you cannot see from where the drill enters.</div>');};
+$('qShow').onclick=()=>{QC.forEach((q,i)=>$('qw'+i).textContent=q.why);};
+</script>
+</body>
+</html>

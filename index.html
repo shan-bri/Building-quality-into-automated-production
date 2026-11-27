@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drilling DOE Lab · Robotic drilling of a flap skin</title>
+<style>
+  :root{--navy:#0d4c85;--blue:#0070c0;--teal:#16818d;--ink:#1f2a37;--muted:#5b6675;--line:#d5dde6;--bg:#eef2f5;
+        --ok:#2f8a4c;--okt:#e3f2e7;--bad:#c01f2f;--badt:#fbe5e7;--warn:#c77a12;--warnt:#fdf1dd;--cream:#f3f0df}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+  header{background:var(--navy);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0}
+  header .subtitle{font-size:13px;opacity:.8}
+  .hstats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+  .hs{background:rgba(255,255,255,.12);border-radius:8px;padding:6px 12px;font-size:12px;min-width:96px}
+  .hs b{display:block;font-size:17px}
+  nav{background:#fff;border-bottom:1px solid var(--line);padding:0 28px;display:flex;gap:4px;flex-wrap:wrap}
+  nav button{border:0;background:none;padding:14px 16px;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;font-family:inherit}
+  nav button.active{color:var(--navy);border-bottom-color:var(--blue);font-weight:600}
+  main{max-width:1280px;margin:0 auto;padding:22px 28px 60px}
+  .tab{display:none}.tab.active{display:block}
+  .grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  .gside{grid-template-columns:360px 1fr}
+  @media(max-width:900px){.g2,.g3,.g4,.gside{grid-template-columns:1fr}}
+  .card{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(16,40,70,.08)}
+  .card h2{font-size:17px;margin:0 0 10px;color:var(--navy)}
+  .card h3{font-size:15px;margin:16px 0 6px;color:var(--navy)}
+  p{margin:6px 0}.muted{color:var(--muted);font-size:13px}
+  label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+  label.f span{float:right;color:var(--blue)}
+  select,input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:7px;font-size:14px;font-family:inherit;background:#fff}
+  input[type=range]{width:100%;accent-color:var(--blue)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:6px 8px;cursor:pointer;font-weight:600;font-family:inherit;font-size:13px}
+  .seg button.on{background:var(--navy);color:#fff}
+  .chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}
+  .chk input{margin-top:3px;accent-color:var(--blue)}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn.secondary{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th{background:var(--navy);color:#fff;text-align:left;padding:6px 8px;font-weight:600}
+  td{padding:6px 8px;border-bottom:1px solid var(--line)}
+  tr:nth-child(even) td{background:#f7f9fb}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700}
+  .pill.ok{background:var(--okt);color:var(--ok)}.pill.bad{background:var(--badt);color:var(--bad)}.pill.warn{background:var(--warnt);color:var(--warn)}
+  .kpi{border-radius:10px;padding:12px 14px;background:#f5f8fb;border:1px solid var(--line)}
+  .kpi .v{font-size:22px;font-weight:700;color:var(--navy)}
+  .kpi .l{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+  .kpi .t{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi.ok{border-color:#9ccfab;background:var(--okt)}.kpi.bad{border-color:#eba6ad;background:var(--badt)}.kpi.warn{border-color:#efc98b;background:var(--warnt)}
+  .note{background:var(--cream);border-radius:10px;padding:12px 14px;font-size:14px}
+  .msg{border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
+  .msg.bad{background:var(--badt);color:#8a1420}.msg.warn{background:var(--warnt);color:#7a4a08}.msg.ok{background:var(--okt);color:#1e5e33}
+  canvas{width:100%;display:block}
+  .scroll{max-height:440px;overflow:auto}
+  .lvl{display:grid;grid-template-columns:150px 1fr;gap:6px;align-items:center;margin:6px 0}
+  .lvl .seg button{padding:5px 6px;font-size:12px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1}
+  .hlinks{display:flex;gap:8px}
+  .hlinks a{color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:6px 12px}
+  .hlinks a:hover{background:rgba(255,255,255,.15)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+  svg text{font-family:"Segoe UI",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Drilling DOE Lab</h1><div class="subtitle">Robotic drilling of a CFRP / aluminium flap skin</div></div>
+  <div class="hlinks"><a href="activities.html">Lecture activities</a></div>
+  <div class="hstats">
+    <div class="hs">Test holes used<b id="hHoles">0</b></div>
+    <div class="hs">Coupon cost<b id="hCost">£0</b></div>
+    <div class="hs">Best confirmed<b id="hBest">–</b></div>
+  </div>
+</header>
+<nav>
+  <button class="active" data-tab="prob">1 · The problem</button>
+  <button data-tab="design">2 · Design &amp; run</button>
+  <button data-tab="anal">3 · Analyse</button>
+  <button data-tab="conf">4 · Confirm &amp; control</button>
+</nav>
+<main>
+
+<!-- ======================= PROBLEM ======================= -->
+<section class="tab active" id="tab-prob">
+  <div class="grid g2">
+    <div class="card">
+      <h2>The problem</h2>
+      <p>The flap cell drills 1,200 fastener holes through a stack of 4 mm CFRP skin and 4 mm aluminium sub-structure.
+         Since a new flap variant was introduced, too many holes have a large <b>exit burr</b> on the aluminium side.</p>
+      <p>The cell uses <b>one-up assembly</b>: holes are drilled and fastened in one visit, without taking the parts apart.
+         If the burr is too high, the stack must be separated, deburred by hand, cleaned and re-assembled.</p>
+      <table id="specTable"></table>
+      <h3>Factors you can change</h3>
+      <table id="factTable"></table>
+      <h3>Noise you cannot control in production</h3>
+      <p class="muted">The drill wears as it cuts. The cell changes drills at a fixed interval, so every hole is drilled by a drill somewhere between new and worn.</p>
+      <p class="muted" style="margin-top:10px">All figures are illustrative.</p>
+    </div>
+    <div class="card">
+      <h2>Measure the current process</h2>
+      <p>Drill 50 holes at the current cell settings, spread across the life of the drill.</p>
+      <div class="btnrow"><button class="btn" id="btnBase">Measure 50 holes</button></div>
+      <div id="baseOut" style="margin-top:12px"></div>
+      <canvas id="cBase" height="240" style="margin-top:10px"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DESIGN ======================= -->
+<section class="tab" id="tab-design">
+  <div class="grid gside">
+    <div class="card">
+      <h2>Plan the experiment</h2>
+      <label class="f">Factors to study</label>
+      <div id="factPick"></div>
+      <p class="muted">Factors you do not study stay at the current cell setting.</p>
+      <label class="f">Design</label>
+      <div class="seg" data-key="design"><button data-v="full">Full factorial</button><button data-v="half">Half fraction</button></div>
+      <p class="muted" id="designNote"></p>
+      <label class="f">Replicates per run <span id="vRep"></span></label>
+      <input type="range" id="inRep" min="1" max="3" step="1">
+      <label class="f">Drill condition</label>
+      <div class="seg" data-key="noise"><button data-v="mid">Mid-life drill only</button><button data-v="both">New and worn drill</button></div>
+      <p class="muted">"New and worn" tests every run twice: once with a new drill, once with a worn one. This is the noise factor.</p>
+      <label class="f">Batch number</label>
+      <input type="number" id="inBatch" min="1" max="999" step="1">
+      <p class="muted">Each batch of coupons gives slightly different results. Use the batch number your tutor gives you.</p>
+      <div class="note" style="margin-top:12px" id="planSum"></div>
+      <div class="btnrow"><button class="btn" id="btnRun">Run the experiment</button></div>
+    </div>
+    <div class="card">
+      <h2>Results</h2>
+      <p class="muted" id="runNote">Plan your experiment and click Run.</p>
+      <div class="scroll"><table id="runTable"></table></div>
+      <div class="btnrow"><button class="btn secondary" id="btnCopy" disabled>Copy results (for Excel)</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ANALYSE ======================= -->
+<section class="tab" id="tab-anal">
+  <div id="analEmpty" class="card"><p>Run an experiment in tab 2 first.</p></div>
+  <div id="analBody" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <h2>Effects on mean burr height</h2>
+        <p class="muted">Effect = average at the high level − average at the low level. Bars in red are significant (p &lt; 0.05).</p>
+        <canvas id="cPareto" height="300"></canvas>
+      </div>
+      <div class="card">
+        <h2>Analysis of variance (ANOVA)</h2>
+        <div id="anovaOut"></div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <h2>Main effects plot</h2>
+        <canvas id="cMain" height="240"></canvas>
+      </div>
+      <div class="card">
+        <h2>Interaction plot</h2>
+        <div class="grid g2" style="gap:10px"><div><label class="f">Factor on x-axis</label><select id="inIx"></select></div>
+          <div><label class="f">Separate lines for</label><select id="inIy"></select></div></div>
+        <canvas id="cInter" height="230" style="margin-top:8px"></canvas>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px" id="snCard">
+      <h2>Robustness: signal-to-noise ratio (smaller is better)</h2>
+      <p class="muted">S/N = −10·log10(mean of y²) over the new and worn drill results. A higher S/N means a lower burr that changes less as the drill wears.</p>
+      <div class="grid g2"><div class="scroll"><table id="snTable"></table></div><div><table id="snResp"></table><div id="snMsg"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CONFIRM ======================= -->
+<section class="tab" id="tab-conf">
+  <div class="grid gside">
+    <div class="card">
+      <h2>Your chosen settings</h2>
+      <div id="lvlPick"></div>
+      <label class="f">Change the drill every <span id="vLife"></span></label>
+      <input type="range" id="inLife" min="100" max="800" step="50">
+      <p class="muted">Drills are rated for 500 holes. Each change takes 2 minutes.</p>
+      <div class="btnrow"><button class="btn" id="btnConf">Drill one flap (1,200 holes)</button></div>
+      <div id="confMsgs" style="margin-top:10px"></div>
+    </div>
+    <div class="grid" style="gap:18px">
+      <div class="card">
+        <h2>Confirmation run</h2>
+        <div class="grid g4" style="gap:10px" id="confKpis"></div>
+      </div>
+      <div class="card">
+        <h2>Burr height of every hole</h2>
+        <canvas id="cBurr" height="230"></canvas>
+      </div>
+      <div class="card">
+        <h2>Control chart: hole diameter (x̄ of 5 holes, every 25 holes)</h2>
+        <canvas id="cXbar" height="230"></canvas>
+        <p class="muted" id="xbarMsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Drilling DOE Lab · teaching simulator · all data are illustrative</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+const fmt=(v,d=1)=>Number(v).toFixed(d);
+
+/* ======================= process model ======================= */
+const SPEC={nom:4.800, tol:0.030, burrMax:100};
+const F = {
+  A:{name:'Spindle speed', lo:'3,000 rpm', hi:'6,000 rpm', cur:1},
+  B:{name:'Feed', lo:'0.04 mm/rev', hi:'0.08 mm/rev', cur:1},
+  C:{name:'Clamp force', lo:'150 N', hi:'350 N', cur:-1},
+  D:{name:'Drill geometry', lo:'Standard', hi:'CFRP-specific', cur:-1}};
+const KEYS=['A','B','C','D'];
+const COUPON=40;            // £ per test hole
+const DRILL_LIFE=500, CHANGE_MIN=2;
+function burrMean(x,w){const N=2*w-1;
+  return 74+4*x.A+13*x.B-20*x.C-8*x.D-7*x.B*x.C+2*x.A*x.D + N*(12+5*x.B-4*x.C-3*x.D);}
+function diamMean(x,w){return 4.804+0.002*x.A+0.002*x.B+0.010*w;}
+function cycleS(x){const rpm=x.A<0?3000:6000, f=x.B<0?0.04:0.08; return 15+8/(f*rpm/60)+1;}
+// seeded random numbers
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function measure(x,w,tag){const r=rng(hashStr(tag+'|'+KEYS.map(k=>x[k]).join(',')+'|'+w));
+  const b=burrMean(x,w)+4*gauss(r); const d=diamMean(x,w)+0.004*gauss(r); return {burr:Math.max(5,b), diam:d};}
+
+/* ======================= state ======================= */
+const S={pick:{A:true,B:true,C:true,D:false}, design:'full', rep:2, noise:'mid', batch:1,
+  conf:{A:1,B:1,C:-1,D:-1}, life:500, holes:0, best:null, exp:null};
+
+/* ======================= tab 1 ======================= */
+$('specTable').innerHTML=`<tr><th>Requirement</th><th>Limit</th></tr>
+ <tr><td>Hole diameter</td><td>4.800 ± 0.030 mm (4.770 to 4.830)</td></tr>
+ <tr><td>Exit burr height</td><td>≤ 100 µm on every hole</td></tr>
+ <tr><td>Process capability (diameter)</td><td>Cpk ≥ 1.33</td></tr>
+ <tr><td>Robot time per hole today</td><td>17 s (cell must still make ≥ 240 flaps a month)</td></tr>`;
+$('factTable').innerHTML=`<tr><th></th><th>Factor</th><th>Low (−)</th><th>High (+)</th><th>Current</th></tr>`+
+  KEYS.map(k=>`<tr><td><b>${k}</b></td><td>${F[k].name}</td><td>${F[k].lo}</td><td>${F[k].hi}</td><td>${F[k].cur>0?F[k].hi:F[k].lo}</td></tr>`).join('');
+$('btnBase').onclick=()=>{
+  const x={}; KEYS.forEach(k=>x[k]=F[k].cur);
+  const ys=[]; for(let i=0;i<50;i++){const w=(i+0.5)/50; ys.push(measure(x,w,'base'+S.batch+'-'+i).burr);}
+  addHoles(50);
+  const over=ys.filter(v=>v>SPEC.burrMax).length, mean=ys.reduce((a,b)=>a+b,0)/ys.length;
+  $('baseOut').innerHTML=`<div class="grid g3" style="gap:10px">
+    ${kpi('Mean burr',fmt(mean,0)+' µm','limit 100 µm',mean>100?'bad':'ok')}
+    ${kpi('Max burr',fmt(Math.max(...ys),0)+' µm','',Math.max(...ys)>100?'bad':'ok')}
+    ${kpi('Holes over limit',over+' of 50',Math.round(over/50*100)+'% need deburring',over?'bad':'ok')}</div>
+    <div class="msg warn">Every hole over the limit means the stack is taken apart and deburred by hand. Which factors drive the burr?</div>`;
+  drawSeries($('cBase'), ys, 'Hole (new drill → worn drill)', 'Burr height (µm)', SPEC.burrMax);
+};
+
+/* ======================= tab 2: design ======================= */
+function kpi(l,v,t,cls=''){return `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="t">${t}</div></div>`;}
+$('factPick').innerHTML=KEYS.map(k=>`<label class="chk"><input type="checkbox" data-k="${k}"> <span><b>${k}</b> · ${F[k].name} (${F[k].lo} / ${F[k].hi})</span></label>`).join('');
+$('factPick').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.pick[i.dataset.k]=i.checked;renderPlan();});
+document.querySelectorAll('.seg[data-key]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[g.dataset.key]=b.dataset.v;renderPlan();}));
+$('inRep').oninput=e=>{S.rep=+e.target.value;renderPlan();};
+$('inBatch').oninput=e=>{S.batch=Math.max(1,parseInt(e.target.value)||1);};
+function chosen(){return KEYS.filter(k=>S.pick[k]);}
+function designRuns(){
+  const ks=chosen(); const k=ks.length; if(k<2) return [];
+  let base=ks, gen=null;
+  if(S.design==='half' && k>=3){ base=ks.slice(0,k-1); gen=ks[k-1]; }
+  const runs=[]; const n=1<<base.length;
+  for(let i=0;i<n;i++){const x={}; KEYS.forEach(kk=>x[kk]=F[kk].cur);
+    base.forEach((kk,j)=>x[kk]=((i>>j)&1)?1:-1);
+    if(gen) x[gen]=base.reduce((p,kk)=>p*x[kk],1);
+    runs.push(x);}
+  return runs;
+}
+function renderPlan(){
+  document.querySelectorAll('.seg[data-key]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.key]===b.dataset.v)));
+  $('factPick').querySelectorAll('input').forEach(i=>i.checked=S.pick[i.dataset.k]);
+  $('inRep').value=S.rep; $('vRep').textContent=S.rep; $('inBatch').value=S.batch;
+  const ks=chosen(), k=ks.length;
+  const halfOk = S.design==='half' && k>=3;
+  $('designNote').textContent = S.design==='half' ? (k>=3? `Half fraction: ${1<<(k-1)} runs. ${ks[k-1]} is set by ${ks.slice(0,k-1).join('×')}, so some effects are mixed up (aliased).` : 'A half fraction needs at least 3 factors; a full factorial will be used.') :
+    `Full factorial: every combination of the ${k} factors (${1<<k} runs).`;
+  const runs=designRuns(); const nn=S.noise==='both'?2:1; const holes=runs.length*S.rep*nn;
+  $('planSum').innerHTML = k<2 ? 'Choose at least two factors.' :
+    `<b>${runs.length} runs</b> × ${S.rep} replicate${S.rep>1?'s':''} × ${nn} drill condition${nn>1?'s':''} = <b>${holes} test holes</b> (coupon cost £${(holes*COUPON).toLocaleString('en-GB')}).`+
+    (S.rep<2 && S.noise==='mid' ? '<br><span style="color:#8a1420">Without replicates you cannot estimate experimental error, so ANOVA may not be possible.</span>':'');
+  $('btnRun').disabled = k<2;
+}
+function addHoles(n){S.holes+=n; $('hHoles').textContent=S.holes; $('hCost').textContent='£'+(S.holes*COUPON).toLocaleString('en-GB');}
+$('btnRun').onclick=()=>{
+  const runs=designRuns(); if(!runs.length) return;
+  const ws = S.noise==='both' ? [0,1] : [0.5];
+  const obs=[]; // one row per observation
+  runs.forEach((x,ri)=>{ ws.forEach(w=>{ for(let r=0;r<S.rep;r++){
+    const m=measure(x,w,'doe'+S.batch+'-r'+r); obs.push({run:ri+1, x:{...x}, w, rep:r+1, y:m.burr}); }});});
+  // randomised run order
+  const ord=rng(hashStr('order'+S.batch+obs.length)); const order=obs.map((o,i)=>i).sort((a,b)=>ord()-0.5);
+  order.forEach((oi,i)=>obs[oi].seq=i+1);
+  addHoles(obs.length);
+  S.exp={factors:chosen(), design:(S.design==='half'&&chosen().length>=3)?'half':'full', rep:S.rep, noise:S.noise, runs, obs};
+  renderRuns(); renderAnal(); toast(obs.length+' test holes drilled');
+};
+function renderRuns(){
+  const E=S.exp; if(!E) return;
+  const fs=E.factors;
+  $('runNote').innerHTML=`${E.runs.length} runs, ${E.obs.length} holes. Run order was randomised (column "Order"). Burr height in µm.`;
+  const head=`<tr><th>Run</th>${fs.map(k=>`<th>${k}</th>`).join('')}${E.noise==='both'?'<th>Drill</th>':''}<th>Rep</th><th>Order</th><th class="num">Burr (µm)</th></tr>`;
+  $('runTable').innerHTML=head+E.obs.map(o=>`<tr><td>${o.run}</td>${fs.map(k=>`<td>${o.x[k]>0?'+':'−'}</td>`).join('')}${E.noise==='both'?`<td>${o.w===0?'new':'worn'}</td>`:''}<td>${o.rep}</td><td>${o.seq}</td><td class="num">${fmt(o.y,1)}</td></tr>`).join('');
+  $('btnCopy').disabled=false;
+}
+$('btnCopy').onclick=()=>{const E=S.exp; const fs=E.factors;
+  const lines=[['Run',...fs,...(E.noise==='both'?['Drill']:[]),'Rep','Order','Burr_um'].join('\t')].concat(
+    E.obs.map(o=>[o.run,...fs.map(k=>o.x[k]),...(E.noise==='both'?[o.w===0?'new':'worn']:[]),o.rep,o.seq,fmt(o.y,1)].join('\t')));
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>toast('Copied: paste into Excel'),()=>toast('Copy not allowed in this browser'));};
+
+/* ======================= tab 3: analysis ======================= */
+// regularised incomplete beta for F-test p-values
+function betacf(a,b,x){const MAXIT=200,EPS=3e-12,FPMIN=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FPMIN)d=FPMIN;d=1/d;let h=d;
+  for(let m=1;m<=MAXIT;m++){let m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<EPS)break;}return h;}
+function lgamma(z){const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z); z-=1; let x=c[0]; for(let i=1;i<g+2;i++) x+=c[i]/(z+i); const t=z+g+0.5; return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2)? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b;}
+function fP(F,d1,d2){ if(!(F>0)) return 1; return ibeta(d2/2,d1/2,d2/(d2+d1*F)); }
+
+function analyse(E){
+  const fs=[...E.factors]; if(E.noise==='both') fs.push('N');
+  const val=(o,k)=> k==='N' ? (o.w===0?-1:1) : o.x[k];
+  const ys=E.obs.map(o=>o.y), n=ys.length, grand=ys.reduce((a,b)=>a+b,0)/n;
+  const SST=ys.reduce((a,y)=>a+(y-grand)**2,0);
+  // candidate terms: mains + 2-way
+  const cand=[]; fs.forEach(a=>cand.push([a])); for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++) cand.push([fs[i],fs[j]]);
+  const terms=[], seen=[];
+  cand.forEach(t=>{const col=E.obs.map(o=>t.reduce((p,k)=>p*val(o,k),1));
+    const key=col.join(','), neg=col.map(v=>-v).join(',');
+    const hit=seen.find(s=>s.key===key||s.key===neg);
+    if(hit){hit.term.alias.push(t.join('')); return;}
+    const hi=E.obs.filter((o,i)=>col[i]>0).map(o=>o.y), lo=E.obs.filter((o,i)=>col[i]<0).map(o=>o.y);
+    const eff=hi.reduce((a,b)=>a+b,0)/hi.length-lo.reduce((a,b)=>a+b,0)/lo.length;
+    const term={name:t.join(''), parts:t, eff, SS:n*eff*eff/4, alias:[]}; terms.push(term); seen.push({key,term});});
+  const SSm=terms.reduce((a,t)=>a+t.SS,0), dfe=n-1-terms.length, SSE=Math.max(0,SST-SSm);
+  const MSE= dfe>0? SSE/dfe : NaN;
+  terms.forEach(t=>{t.F=dfe>0? t.SS/MSE : NaN; t.p=dfe>0? fP(t.F,1,dfe) : NaN;});
+  return {fs, val, terms, grand, SST, SSE, dfe, MSE, n};
+}
+function renderAnal(){
+  const E=S.exp; if(!E){return;}
+  $('analEmpty').style.display='none'; $('analBody').style.display='block';
+  const A=analyse(E); S.A=A;
+  // ANOVA table
+  let h='';
+  if(A.dfe>0){
+    h=`<table><tr><th>Source</th><th class="num">Effect</th><th class="num">SS</th><th class="num">df</th><th class="num">MS</th><th class="num">F</th><th class="num">p</th><th></th></tr>`+
+      A.terms.map(t=>`<tr><td>${label(t)}</td><td class="num">${fmt(t.eff,1)}</td><td class="num">${fmt(t.SS,1)}</td><td class="num">1</td><td class="num">${fmt(t.SS,1)}</td><td class="num">${fmt(t.F,2)}</td><td class="num">${t.p<0.001?'<0.001':fmt(t.p,3)}</td><td>${t.p<0.05?'<span class="pill bad">significant</span>':''}</td></tr>`).join('')+
+      `<tr><td>Error</td><td></td><td class="num">${fmt(A.SSE,1)}</td><td class="num">${A.dfe}</td><td class="num">${fmt(A.MSE,2)}</td><td></td><td></td><td></td></tr>
+       <tr><td><b>Total</b></td><td></td><td class="num"><b>${fmt(A.SST,1)}</b></td><td class="num"><b>${A.n-1}</b></td><td></td><td></td><td></td><td></td></tr></table>
+       <p class="muted">Grand mean ${fmt(A.grand,1)} µm. Residual standard deviation ${fmt(Math.sqrt(A.MSE),1)} µm.</p>`;
+  } else {
+    h=`<div class="msg warn">There are no degrees of freedom left for error, so significance cannot be tested. Add replicates, or study fewer interactions.</div>`+
+      `<table><tr><th>Source</th><th class="num">Effect</th><th class="num">SS</th></tr>`+A.terms.map(t=>`<tr><td>${label(t)}</td><td class="num">${fmt(t.eff,1)}</td><td class="num">${fmt(t.SS,1)}</td></tr>`).join('')+'</table>';
+  }
+  if(A.terms.some(t=>t.alias.length)) h+=`<p class="muted">Aliased (mixed-up) effects are shown together, e.g. AB = CD. A half fraction cannot tell them apart.</p>`;
+  if(E.noise==='both') h+=`<p class="muted"><b>N</b> is the noise factor (new → worn drill). An interaction such as C×N means that factor changes how sensitive the burr is to drill wear.</p>`;
+  $('anovaOut').innerHTML=h;
+  drawPareto(A); fillInterSelect(A); drawMain(A); drawInter(A); renderSN(E);
+}
+function label(t){const nm=t.parts.length===1? `${t.name} · ${t.name==='N'?'Drill wear':F[t.name].name}` : t.parts.join('×'); return nm+(t.alias.length?' = '+t.alias.map(a=>a.split('').join('×')).join(' = '):'');}
+function fillInterSelect(A){const opts=A.fs.map(k=>`<option value="${k}">${k} · ${k==='N'?'Drill wear':F[k].name}</option>`).join('');
+  const ix=$('inIx').value, iy=$('inIy').value; $('inIx').innerHTML=opts; $('inIy').innerHTML=opts;
+  $('inIx').value=A.fs.includes(ix)?ix:A.fs[0]; $('inIy').value=A.fs.includes(iy)&&iy!==$('inIx').value?iy:A.fs[1];}
+$('inIx').onchange=()=>drawInter(S.A); $('inIy').onchange=()=>drawInter(S.A);
+
+/* ======================= drawing ======================= */
+function prep(cv,h){const dpr=window.devicePixelRatio||1, w=cv.clientWidth||600; cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+'px';
+  const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w,h); x.font='12px Segoe UI, system-ui, sans-serif'; return [x,w];}
+function axesY(x,pad,w,h,ymin,ymax,unit){const Y=v=>h-pad.b-(v-ymin)/(ymax-ymin)*(h-pad.t-pad.b);
+  x.strokeStyle='#d5dde6'; x.fillStyle='#5b6675'; x.textAlign='right';
+  for(let k=0;k<=4;k++){const v=ymin+(ymax-ymin)*k/4,y=Y(v);x.beginPath();x.moveTo(pad.l,y);x.lineTo(w-pad.r,y);x.stroke();x.fillText(Math.abs(ymax-ymin)<1?v.toFixed(3):Math.round(v),pad.l-6,y+4);}
+  if(unit){x.save();x.translate(12,(h-pad.b+pad.t)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText(unit,0,0);x.restore();}
+  return Y;}
+function drawSeries(cv, ys, xlab, ylab, limit){
+  const h=+cv.getAttribute('height'); const [x,w]=prep(cv,h); const pad={l:52,r:14,t:12,b:34};
+  const ymax=Math.max(limit*1.3,...ys)*1.05, Y=axesY(x,pad,w,h,0,ymax,ylab);
+  const X=i=>pad.l+(i+0.5)*(w-pad.l-pad.r)/ys.length;
+  x.strokeStyle='#c01f2f';x.setLineDash([6,4]);x.beginPath();x.moveTo(pad.l,Y(limit));x.lineTo(w-pad.r,Y(limit));x.stroke();x.setLineDash([]);
+  x.fillStyle='#c01f2f';x.textAlign='right';x.fillText('limit '+limit+' µm',w-pad.r-4,Y(limit)-5);
+  ys.forEach((v,i)=>{x.fillStyle=v>limit?'#c01f2f':'#16818d';x.beginPath();x.arc(X(i),Y(v),3,0,7);x.fill();});
+  x.fillStyle='#5b6675';x.textAlign='center';x.fillText(xlab,(pad.l+w-pad.r)/2,h-8);
+}
+function drawPareto(A){
+  const cv=$('cPareto'), h=+cv.getAttribute('height'); const [x,w]=prep(cv,h);
+  const ts=[...A.terms].sort((a,b)=>Math.abs(b.eff)-Math.abs(a.eff)); const pad={l:70,r:20,t:10,b:28};
+  const mx=Math.max(...ts.map(t=>Math.abs(t.eff)))*1.15||1; const bh=(h-pad.t-pad.b)/ts.length;
+  const X=v=>pad.l+v/mx*(w-pad.l-pad.r);
+  x.strokeStyle='#d5dde6'; x.fillStyle='#5b6675'; x.textAlign='center';
+  for(let k=0;k<=4;k++){const v=mx*k/4;x.beginPath();x.moveTo(X(v),pad.t);x.lineTo(X(v),h-pad.b);x.stroke();x.fillText(Math.round(v),X(v),h-pad.b+15);}
+  ts.forEach((t,i)=>{const y=pad.t+i*bh+bh*0.15; x.fillStyle=(t.p<0.05)?'#c01f2f':'#9aa8b6'; x.fillRect(pad.l,y,X(Math.abs(t.eff))-pad.l,bh*0.7);
+    x.fillStyle='#1f2a37';x.textAlign='right';x.fillText(t.parts.join('×'),pad.l-8,y+bh*0.47);
+    x.textAlign='left';x.fillText((t.eff>0?'+':'−')+fmt(Math.abs(t.eff),1),X(Math.abs(t.eff))+5,y+bh*0.47);});
+  x.fillStyle='#5b6675';x.textAlign='center';x.fillText('|Effect| on burr height (µm)',(pad.l+w-pad.r)/2,h-2);
+}
+function meanAt(A,cond){const E=S.exp; const sel=E.obs.filter(o=>cond.every(([k,v])=>A.val(o,k)===v)); return sel.reduce((a,o)=>a+o.y,0)/sel.length;}
+function drawMain(A){
+  const cv=$('cMain'), h=+cv.getAttribute('height'); const [x,w]=prep(cv,h); const pad={l:48,r:10,t:16,b:40};
+  const vals=[]; A.fs.forEach(k=>{vals.push(meanAt(A,[[k,-1]]),meanAt(A,[[k,1]]));});
+  const lo=Math.min(...vals), hi=Math.max(...vals), m=(hi-lo)*0.15+1; const Y=axesY(x,pad,w,h,Math.floor(lo-m),Math.ceil(hi+m),'Mean burr (µm)');
+  const pw=(w-pad.l-pad.r)/A.fs.length;
+  A.fs.forEach((k,i)=>{const x0=pad.l+i*pw+pw*0.2, x1=pad.l+(i+1)*pw-pw*0.2, a=meanAt(A,[[k,-1]]), b=meanAt(A,[[k,1]]);
+    x.strokeStyle='#0d4c85';x.lineWidth=2;x.beginPath();x.moveTo(x0,Y(a));x.lineTo(x1,Y(b));x.stroke();x.lineWidth=1;
+    x.fillStyle='#0d4c85';[[x0,a],[x1,b]].forEach(([px,v])=>{x.beginPath();x.arc(px,Y(v),4,0,7);x.fill();});
+    x.fillStyle='#1f2a37';x.textAlign='center';x.fillText(k==='N'?'N (wear)':k,(x0+x1)/2,h-22);
+    x.fillStyle='#5b6675';x.fillText('−',x0,h-8);x.fillText('+',x1,h-8);});
+}
+function drawInter(A){
+  if(!A) return; const a=$('inIx').value, b=$('inIy').value; const cv=$('cInter'), h=+cv.getAttribute('height'); const [x,w]=prep(cv,h);
+  if(!a||!b||a===b){x.fillStyle='#5b6675';x.fillText('Choose two different factors.',20,30);return;}
+  const pad={l:48,r:120,t:16,b:40};
+  const v={}; [-1,1].forEach(i=>[-1,1].forEach(j=>v[i+','+j]=meanAt(A,[[a,i],[b,j]])));
+  const all=Object.values(v), lo=Math.min(...all), hi=Math.max(...all), m=(hi-lo)*0.15+1; const Y=axesY(x,pad,w,h,Math.floor(lo-m),Math.ceil(hi+m),'Mean burr (µm)');
+  const x0=pad.l+40, x1=w-pad.r-40; const nm=k=>k==='N'?'Drill wear':F[k].name; const lv=(k,s)=>k==='N'?(s<0?'new':'worn'):(s<0?F[k].lo:F[k].hi);
+  [[-1,'#16818d'],[1,'#c01f2f']].forEach(([j,c])=>{x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();x.moveTo(x0,Y(v['-1,'+j]));x.lineTo(x1,Y(v['1,'+j]));x.stroke();x.lineWidth=1;
+    x.fillStyle=c;[[x0,v['-1,'+j]],[x1,v['1,'+j]]].forEach(([px,vv])=>{x.beginPath();x.arc(px,Y(vv),4,0,7);x.fill();});
+    x.textAlign='left';x.fillText(`${b} ${j<0?'−':'+'} (${lv(b,j)})`,x1+10,Y(v['1,'+j])+4);});
+  x.fillStyle='#1f2a37';x.textAlign='center';x.fillText(lv(a,-1),x0,h-24);x.fillText(lv(a,1),x1,h-24);x.fillText(`${a} · ${nm(a)}`,(x0+x1)/2,h-6);
+}
+function renderSN(E){
+  if(E.noise!=='both'){$('snCard').style.display='none';return;} $('snCard').style.display='block';
+  const fs=E.factors; const rows=E.runs.map((r,i)=>{const ys=E.obs.filter(o=>o.run===i+1).map(o=>o.y); const mean=ys.reduce((a,b)=>a+b,0)/ys.length;
+    const sn=-10*Math.log10(ys.reduce((a,y)=>a+y*y,0)/ys.length); const nw=E.obs.filter(o=>o.run===i+1&&o.w===0).map(o=>o.y), wo=E.obs.filter(o=>o.run===i+1&&o.w===1).map(o=>o.y);
+    const av=a=>a.reduce((p,q)=>p+q,0)/a.length; return {x:r, mean, sn, nw:av(nw), wo:av(wo)};});
+  $('snTable').innerHTML=`<tr><th>Run</th>${fs.map(k=>`<th>${k}</th>`).join('')}<th class="num">New</th><th class="num">Worn</th><th class="num">Mean</th><th class="num">S/N (dB)</th></tr>`+
+    rows.map((r,i)=>`<tr><td>${i+1}</td>${fs.map(k=>`<td>${r.x[k]>0?'+':'−'}</td>`).join('')}<td class="num">${fmt(r.nw,0)}</td><td class="num">${fmt(r.wo,0)}</td><td class="num">${fmt(r.mean,1)}</td><td class="num">${fmt(r.sn,2)}</td></tr>`).join('');
+  const resp=fs.map(k=>{const lo=rows.filter(r=>r.x[k]<0), hi=rows.filter(r=>r.x[k]>0); const av=(a,f)=>a.reduce((p,q)=>p+q[f],0)/a.length;
+    return {k, slo:av(lo,'sn'), shi:av(hi,'sn')};});
+  $('snResp').innerHTML=`<tr><th>Factor</th><th class="num">S/N at −</th><th class="num">S/N at +</th><th>More robust</th></tr>`+
+    resp.map(r=>`<tr><td>${r.k} · ${F[r.k].name}</td><td class="num">${fmt(r.slo,2)}</td><td class="num">${fmt(r.shi,2)}</td><td><b>${r.shi>r.slo?F[r.k].hi:F[r.k].lo}</b></td></tr>`).join('');
+  const best=rows.reduce((a,b)=>b.sn>a.sn?b:a);
+  $('snMsg').innerHTML=`<div class="msg ok">Highest S/N in the experiment: ${fs.map(k=>`${k}${best.x[k]>0?'+':'−'}`).join(' ')} (${fmt(best.sn,2)} dB). Check it with a confirmation run in tab 4.</div>`;
+}
+
+/* ======================= tab 4: confirm & control ======================= */
+$('lvlPick').innerHTML=KEYS.map(k=>`<div class="lvl"><div><b>${k}</b> · ${F[k].name}</div><div class="seg" data-lv="${k}"><button data-v="-1">${F[k].lo}</button><button data-v="1">${F[k].hi}</button></div></div>`).join('');
+document.querySelectorAll('[data-lv]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.conf[g.dataset.lv]=+b.dataset.v;renderConf();}));
+$('inLife').oninput=e=>{S.life=+e.target.value;renderConf();};
+function renderConf(){
+  document.querySelectorAll('[data-lv]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S.conf[g.dataset.lv]===+b.dataset.v)));
+  $('inLife').value=S.life; $('vLife').textContent=S.life+' holes';
+}
+$('btnConf').onclick=()=>{
+  const x={...S.conf}, L=S.life, n=1200; const bs=[], ds=[];
+  for(let i=0;i<n;i++){const w=(i%L)/DRILL_LIFE; const m=measure(x,w,'conf'+S.batch+'-'+i); bs.push(m.burr); ds.push(m.diam);}
+  const over=bs.filter(v=>v>SPEC.burrMax).length; const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+  const mu=mean(ds), sd=Math.sqrt(ds.reduce((a,d)=>a+(d-mu)**2,0)/(n-1)); const lsl=SPEC.nom-SPEC.tol, usl=SPEC.nom+SPEC.tol;
+  const cp=(usl-lsl)/(6*sd), cpk=Math.min(usl-mu,mu-lsl)/(3*sd);
+  const cyc=cycleS(x), drills=Math.ceil(n/L);
+  const robotH=n*cyc/3600+0.5+drills*CHANGE_MIN/60; const cap=6*450*0.75/robotH;
+  const passB=over===0, passC=cpk>=1.33, passK=cap>=240;
+  $('confKpis').innerHTML=
+    kpi('Holes over 100 µm', over+' of 1,200', 'mean '+fmt(mean(bs),0)+' µm, max '+fmt(Math.max(...bs),0)+' µm', passB?'ok':'bad')+
+    kpi('Diameter Cpk', fmt(cpk,2), 'Cp '+fmt(cp,2)+' · mean '+mu.toFixed(4)+' mm', passC?'ok':'bad')+
+    kpi('Cycle time', fmt(cyc,1)+' s/hole', fmt(robotH,2)+' robot h per flap', '')+
+    kpi('Capacity', Math.round(cap)+' flaps', '3 cells, 3 shifts, OEE 75% · demand 240', passK?'ok':'bad');
+  const msgs=[];
+  msgs.push(passB?['ok','Every hole is within the burr limit: no deburring needed.']:['bad',`${over} holes would need the stack taken apart and deburred.`]);
+  msgs.push(passC?['ok','The hole diameter process is capable (Cpk ≥ 1.33).']:['bad','Cpk is below 1.33. Look at the drill change interval: the diameter grows as the drill wears.']);
+  msgs.push(passK?['ok',`${drills} drills per flap. The cell still meets demand.`]:['bad','The cell can no longer make 240 flaps a month at this cycle time.']);
+  $('confMsgs').innerHTML=msgs.map(([c,t])=>`<div class="msg ${c}">${t}</div>`).join('');
+  if(passB&&passC&&passK){const score=cap; if(!S.best||score>S.best.cap){S.best={cap,set:KEYS.map(k=>k+(x[k]>0?'+':'−')).join(' '),L}; $('hBest').textContent=S.best.set;}}
+  addHoles(0);
+  drawBurr(bs,L); drawXbar(ds,L);
+};
+function drawBurr(bs,L){
+  const cv=$('cBurr'), h=+cv.getAttribute('height'); const [x,w]=prep(cv,h); const pad={l:52,r:14,t:12,b:34};
+  const ymax=Math.max(140,...bs)*1.05; const Y=axesY(x,pad,w,h,0,ymax,'Burr (µm)'); const X=i=>pad.l+(i+0.5)*(w-pad.l-pad.r)/bs.length;
+  x.strokeStyle='#d5dde6'; for(let i=L;i<bs.length;i+=L){x.setLineDash([2,3]);x.beginPath();x.moveTo(X(i),pad.t);x.lineTo(X(i),h-pad.b);x.stroke();} x.setLineDash([]);
+  x.strokeStyle='#c01f2f';x.setLineDash([6,4]);x.beginPath();x.moveTo(pad.l,Y(100));x.lineTo(w-pad.r,Y(100));x.stroke();x.setLineDash([]);
+  bs.forEach((v,i)=>{x.fillStyle=v>100?'#c01f2f':'#16818d';x.fillRect(X(i)-1,Y(v)-1,2.2,2.2);});
+  x.fillStyle='#5b6675';x.textAlign='center';x.fillText('Hole number (dotted lines = drill change)',(pad.l+w-pad.r)/2,h-8);
+}
+function drawXbar(ds,L){
+  const cv=$('cXbar'), h=+cv.getAttribute('height'); const [x,w]=prep(cv,h); const pad={l:62,r:70,t:12,b:34};
+  const groups=[]; for(let s=0;s+5<=ds.length;s+=25) groups.push(ds.slice(s,s+5));
+  const xb=groups.map(g=>g.reduce((a,b)=>a+b,0)/5); const sds=groups.map((g,i)=>Math.sqrt(g.reduce((a,v)=>a+(v-xb[i])**2,0)/4));
+  // limits from the first 10 subgroups (phase I, new drill), c4(5)=0.94
+  const base=xb.slice(0,10), cl=base.reduce((a,b)=>a+b,0)/base.length, sbar=sds.slice(0,10).reduce((a,b)=>a+b,0)/10/0.94;
+  const ucl=cl+3*sbar/Math.sqrt(5), lcl=cl-3*sbar/Math.sqrt(5);
+  const lo=Math.min(lcl,...xb)-0.002, hi=Math.max(ucl,...xb)+0.002; const Y=axesY(x,pad,w,h,lo,hi,'x̄ diameter (mm)');
+  const X=i=>pad.l+(i+0.5)*(w-pad.l-pad.r)/xb.length;
+  [[ucl,'UCL'],[cl,'CL'],[lcl,'LCL']].forEach(([v,t])=>{x.strokeStyle=t==='CL'?'#0d4c85':'#c01f2f';x.setLineDash(t==='CL'?[]:[6,4]);x.beginPath();x.moveTo(pad.l,Y(v));x.lineTo(w-pad.r,Y(v));x.stroke();x.setLineDash([]);
+    x.fillStyle=x.strokeStyle;x.textAlign='left';x.fillText(t+' '+v.toFixed(4),w-pad.r+4,Y(v)+4);});
+  x.strokeStyle='#5b6675';x.beginPath();xb.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  let out=0; xb.forEach((v,i)=>{const o=v>ucl||v<lcl; if(o)out++; x.fillStyle=o?'#c01f2f':'#16818d';x.beginPath();x.arc(X(i),Y(v),3.5,0,7);x.fill();});
+  x.fillStyle='#5b6675';x.textAlign='center';x.fillText('Subgroup (every 25 holes)',(pad.l+w-pad.r)/2,h-8);
+  $('xbarMsg').textContent = out ? `${out} subgroup(s) outside the control limits: a special cause (drill wear) is shifting the diameter. Limits are set from the first 10 subgroups.` :
+    'All subgroups inside the control limits. Limits are set from the first 10 subgroups.';
+}
+
+/* ======================= tabs ======================= */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+b.dataset.tab));
+  if(b.dataset.tab==='anal' && S.exp) renderAnal();
+});
+window.addEventListener('resize',()=>{if(S.exp&&$('tab-anal').classList.contains('active')) renderAnal();});
+renderPlan(); renderConf();
+</script>
+</body>
+</html>
